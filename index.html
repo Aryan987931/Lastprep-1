@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LastPrep: last-minute exam study</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="logo" href="#dashboard">LastPrep</a><button id="theme" class="ghost">Dark mode</button></header>
+<nav>
+<a href="#dashboard">Dashboard</a><a href="#syllabus">Syllabus</a><a href="#videos">Videos</a>
+<a href="#tracker">Tracker</a><a href="#notes">Notes</a><a href="#test">Test</a>
+</nav>
+<main id="view" aria-live="polite"></main>
+<dialog id="login"><form method="dialog">
+<h2>What should we call you?</h2>
+<input id="name" required maxlength="30" placeholder="Your name" autocomplete="given-name">
+<button>Start studying</button>
+</form></dialog>
+<script src="app.js" defer></script>
+</body>
+</html>
