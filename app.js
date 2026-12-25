@@ -8,7 +8,7 @@ const done = e => e.topics.filter(t => t.done);
 const pct = e => e.topics.length ? Math.round(done(e).length / e.topics.length * 100) : 0;
 const daysLeft = e => Math.ceil((new Date(e.date + 'T00:00') - new Date().setHours(0,0,0,0)) / 864e5);
 const empty = (title, text, link = 'syllabus', label = 'Add your exam') =>
-  `<div class="empty"><h2>${title}</h2><p>${text}</p><a class="btn" href="#${link}">${label}</a></div>`;
+  `<div class="empty"><div class="wave" aria-hidden="true">${{ videos: '🎬', tracker: '✅', test: '🧠' }[location.hash.slice(1)] || '📚'}</div><h2>${title}</h2><p>${text}</p><a class="btn" href="#${link}">${label}</a></div>`;
 const skeleton = '<div class="sk"></div><div class="sk"></div><div class="sk"></div>';
 const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 const picker = () => db.exams.length > 1 ? `<label>Exam<select id="pick">${db.exams.map((e,i) => `<option value="${i}" ${e === exam() ? 'selected' : ''}>${esc(e.name)}</option>`).join('')}</select></label>` : '';
@@ -39,22 +39,22 @@ const shrink = file => new Promise((ok, no) => {
 const pages = {
   dashboard(v) {
     if (!db.exams.length) return v.innerHTML = empty(`Hi ${esc(db.name)}, let’s get you ready`, 'Add your exam to see your progress here.');
-    v.innerHTML = `<h1>Hi ${esc(db.name)}</h1><div class="grid">${db.exams.map(e => {
+    v.innerHTML = `<div class="hero"><h1>Hi ${esc(db.name)} 👋</h1><p>Small steps today, better marks on exam day.</p></div><div class="grid">${db.exams.map(e => {
       const d = daysLeft(e), s = e.scores || [];
-      return `<section class="card"><h2>${esc(e.name)}</h2><div class="days">${d < 0 ? 'Done' : d}</div><p>${d < 0 ? 'Exam date has passed' : d === 0 ? 'Exam is today. All the best!' : 'days left'}</p>
+      return `<section class="card"><h2>🎯 ${esc(e.name)}</h2><div class="days">${d < 0 ? 'Done' : d}</div><p>${d < 0 ? 'Exam date has passed' : d === 0 ? 'Exam is today. All the best!' : 'days left'}</p>
       <progress max="100" value="${pct(e)}"></progress><p>${pct(e)}% complete (${done(e).length} of ${e.topics.length} topics)</p>
       <p>${s.length ? `Average test score: ${Math.round(s.reduce((a,b) => a+b) / s.length)}% over ${s.length} test(s)` : 'No tests taken yet'}</p></section>`;
     }).join('')}</div>`;
   },
   syllabus(v, fresh) {
     const e = fresh ? null : exam();
-    v.innerHTML = `<h1>${e ? 'Edit exam' : 'Add exam'}</h1>${fresh ? '' : picker()}
+    v.innerHTML = `<h1>📚 ${e ? 'Edit exam' : 'Add exam'}</h1>${fresh ? '' : picker()}
     <form class="card" id="f"><label>Exam name<input name="name" required value="${esc(e?.name)}"></label>
     <label>Exam date<input name="date" type="date" required value="${esc(e?.date)}"></label>
     <label>Syllabus, one topic per line<textarea name="topics" rows="8" required>${esc(e?.topics.map(t => t.title).join('\n'))}</textarea></label>
     <label>Time table photo<input name="photo" type="file" accept="image/*"></label>
     ${e?.photo ? `<img src="${e.photo}" loading="lazy" alt="Exam time table"><label class="check"><input type="checkbox" name="remove">Remove this photo</label>` : ''}
-    <button>Save exam</button></form>
+    <button>💾 Save exam</button></form>
     ${e ? '<div class="row"><button class="ghost" id="new">Add another exam</button><button class="ghost" id="del">Delete exam</button></div>' : ''}`;
     $('#f').onsubmit = async ev => {
       ev.preventDefault();
@@ -77,8 +77,8 @@ const pages = {
   videos(v) {
     const e = exam();
     if (!e) return v.innerHTML = empty('No syllabus yet', 'Add your syllabus and pick a topic to find videos.');
-    v.innerHTML = `<h1>Video finder</h1>${picker()}<p>${esc(db.name)}, which topic should I find videos for?</p>
-    <form id="f" class="row"><input id="q" required maxlength="100" placeholder="Search your topics"><button id="go">Find videos</button></form>
+    v.innerHTML = `<h1>🎬 Video finder</h1>${picker()}<p>${esc(db.name)}, which topic should I find videos for?</p>
+    <form id="f" class="row"><input id="q" required maxlength="100" placeholder="Search your topics"><button id="go">🔍 Find videos</button></form>
     <div class="chips" id="chips"></div><div id="out"></div>`;
     const chips = () => $('#chips') && ($('#chips').innerHTML = e.topics.filter(t => t.title.toLowerCase().includes($('#q').value.toLowerCase())).slice(0, 8)
       .map(t => `<button type="button" class="ghost">${esc(t.title)}</button>`).join(''));
@@ -98,7 +98,7 @@ const pages = {
   tracker(v) {
     const e = exam();
     if (!e) return v.innerHTML = empty('Nothing to track yet', 'Add your syllabus, then tick topics as you finish them.');
-    v.innerHTML = `<h1>Syllabus tracker</h1>${picker()}<div class="card"><progress id="p" max="100" value="${pct(e)}"></progress><p id="t">${pct(e)}% complete</p>
+    v.innerHTML = `<h1>✅ Syllabus tracker</h1>${picker()}<div class="card"><progress id="p" max="100" value="${pct(e)}"></progress><p id="t">${pct(e)}% complete</p>
     ${e.topics.map((t,i) => `<label class="check"><input type="checkbox" data-i="${i}" ${t.done ? 'checked' : ''}>${esc(t.title)}</label>`).join('')}</div>`;
     v.querySelectorAll('[data-i]').forEach(c => c.onchange = () => {
       e.topics[c.dataset.i].done = c.checked; save();
@@ -106,8 +106,8 @@ const pages = {
     });
   },
   notes(v) {
-    v.innerHTML = `<h1>AI notes</h1><form id="f" class="card noprint"><label>YouTube video link<input id="url" type="url" required placeholder="https://youtu.be/..."></label>
-    <label>Number of pages<input id="n" type="number" min="1" max="6" value="2" required></label><button id="go">Make notes</button></form>
+    v.innerHTML = `<h1>📝 AI notes</h1><form id="f" class="card noprint"><label>YouTube video link<input id="url" type="url" required placeholder="https://youtu.be/..."></label>
+    <label>Number of pages<input id="n" type="number" min="1" max="6" value="2" required></label><button id="go">✨ Make notes</button></form>
     <div id="out"><div class="empty">Paste a public video link above and your notes will appear here.</div></div>`;
     $('#f').onsubmit = ev => {
       ev.preventDefault();
@@ -130,7 +130,7 @@ const pages = {
   test(v) {
     const e = exam();
     if (!e || !done(e).length) return v.innerHTML = empty('No completed topics yet', 'Tick at least one topic in the tracker to unlock a recap test.', e ? 'tracker' : 'syllabus', e ? 'Open tracker' : 'Add your exam');
-    v.innerHTML = `<h1>Recap test</h1>${picker()}<p>5 questions from your completed topics.</p><button id="go">Start test</button><div id="out"></div>`;
+    v.innerHTML = `<h1>🧠 Recap test</h1>${picker()}<p>5 questions from your completed topics.</p><button id="go">▶️ Start test</button><div id="out"></div>`;
     $('#go').onclick = () => {
       const out = $('#out');
       load(out, $('#go'), { action: 'test', exam: e.name, topics: done(e).map(t => t.title).sort(() => Math.random() - .5).slice(0, 10), nonce: Date.now() }, ({ questions }) => {
@@ -167,7 +167,8 @@ function render() {
 }
 function theme(t) {
   document.documentElement.dataset.theme = t;
-  $('#theme').textContent = t === 'dark' ? 'Light mode' : 'Dark mode';
+  $('#theme').textContent = t === 'dark' ? '☀️' : '🌙';
+  $('#theme').setAttribute('aria-label', t === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
   try { localStorage.theme = t; } catch {}
 }
 let saved; try { saved = localStorage.theme; } catch {}
